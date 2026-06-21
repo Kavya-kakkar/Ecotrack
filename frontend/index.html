@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTrack — Carbon Footprint Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="auth-page">
+    <div class="glow-sphere sphere-1"></div>
+    <div class="glow-sphere sphere-2"></div>
+    
+    <div class="auth-wrapper">
+        <div class="auth-container">
+            <div class="auth-header">
+                <div class="logo">
+                    <i data-lucide="leaf" class="logo-icon"></i>
+                    <span>EcoTrack</span>
+                </div>
+                <p class="subtitle">Track. Reduce. Sustain.</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button id="tab-login" class="tab-btn active" onclick="switchTab('login')">
+                    <i data-lucide="log-in" class="tab-icon"></i> Login
+                </button>
+                <button id="tab-signup" class="tab-btn" onclick="switchTab('signup')">
+                    <i data-lucide="user-plus" class="tab-icon"></i> Sign Up
+                </button>
+            </div>
+
+            <div class="auth-body">
+                <!-- Login Form -->
+                <form id="login-form" class="auth-form">
+                    <div class="input-group">
+                        <label for="login-username"><i data-lucide="user"></i> Username</label>
+                        <input type="text" id="login-username" placeholder="Enter your username" required autocomplete="username">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="login-password"><i data-lucide="lock"></i> Password</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+                    </div>
+                    
+                    <button type="submit" class="btn-primary" id="btn-login-submit">
+                        <span>Sign In</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                    <div id="login-error" class="error-msg text-center"></div>
+                </form>
+
+                <!-- Signup Form -->
+                <form id="signup-form" class="auth-form hidden">
+                    <div class="input-group">
+                        <label for="signup-username"><i data-lucide="user"></i> Username</label>
+                        <input type="text" id="signup-username" placeholder="Choose a username" required autocomplete="username">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="signup-email"><i data-lucide="mail"></i> Email Address</label>
+                        <input type="email" id="signup-email" placeholder="you@example.com" required autocomplete="email">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="signup-password"><i data-lucide="lock"></i> Password</label>
+                        <input type="password" id="signup-password" placeholder="Choose a strong password" required autocomplete="new-password">
+                    </div>
+                    
+                    <button type="submit" class="btn-primary" id="btn-signup-submit">
+                        <span>Create Account</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                    <div id="signup-error" class="error-msg text-center"></div>
+                </form>
+            </div>
+            
+            <div class="auth-footer">
+                <p>Empowering sustainable living one day at a time.</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>

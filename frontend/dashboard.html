@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — EcoTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <!-- ChartJS and Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dashboard-page">
+    <div class="glow-sphere sphere-1"></div>
+    <div class="glow-sphere sphere-2"></div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i data-lucide="leaf" class="logo-icon"></i>
+                <span>EcoTrack</span>
+            </div>
+            <div class="nav-actions">
+                <span class="user-greeting" id="user-greeting"><i data-lucide="user"></i> Loading...</span>
+                <button onclick="logout()" class="btn-outline" id="btn-logout" aria-label="Logout from account">
+                    <i data-lucide="log-out"></i> <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- Sidebar: Log Activity & Goal Setting -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3><i data-lucide="plus-circle"></i> Log Activity</h3>
+                <form id="activity-form" class="sidebar-form">
+                    <div class="form-group">
+                        <label for="activity-category">Category</label>
+                        <select id="activity-category" onchange="updateActivityTypes()" required>
+                            <option value="transport">Transport</option>
+                            <option value="food">Food</option>
+                            <option value="electricity">Electricity</option>
+                            <option value="shopping">Shopping</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="activity-type">Type</label>
+                        <select id="activity-type" required>
+                            <!-- Dynamically populated -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="activity-value">Value</label>
+                        <div class="input-with-unit">
+                            <input type="number" step="0.01" id="activity-value" placeholder="0.00" required min="0.01">
+                            <input type="text" id="activity-unit" readonly aria-label="Unit" tabindex="-1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="activity-date">Date</label>
+                        <input type="date" id="activity-date" required>
+                    </div>
+
+                    <button type="submit" class="btn-primary w-full" id="btn-add-activity">
+                        <span>Log Activity</span> <i data-lucide="plus"></i>
+                    </button>
+                    <div id="activity-msg" class="msg-box"></div>
+                </form>
+            </div>
+
+            <div class="sidebar-section border-top">
+                <h3><i data-lucide="target"></i> Set Daily Goal</h3>
+                <form id="goal-form" class="sidebar-form">
+                    <div class="form-group">
+                        <label for="goal-target">Daily Budget (kg CO2)</label>
+                        <input type="number" step="0.5" id="goal-target" placeholder="e.g. 15.0" required min="0.5">
+                    </div>
+                    <button type="submit" class="btn-secondary w-full" id="btn-set-goal">
+                        <span>Update Goal</span> <i data-lucide="check"></i>
+                    </button>
+                    <div id="goal-msg" class="msg-box"></div>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Goal & Daily Budget Progress Widget -->
+            <section class="goal-progress-section" aria-labelledby="goal-progress-title">
+                <div class="goal-card">
+                    <div class="goal-header">
+                        <div>
+                            <h3 id="goal-progress-title">Daily CO2 Budget</h3>
+                            <p class="text-muted">Stay under your daily emission target to reduce footprint</p>
+                        </div>
+                        <div class="goal-badge" id="goal-status-badge">Safe</div>
+                    </div>
+                    <div class="goal-metrics">
+                        <div class="metric">
+                            <span class="label">Emitted Today</span>
+                            <span class="value text-highlight" id="today-emitted">0.0 kg</span>
+                        </div>
+                        <div class="metric-divider"></div>
+                        <div class="metric">
+                            <span class="label">Daily Target</span>
+                            <span class="value" id="daily-target">15.0 kg</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="goal-progress-bar" style="width: 0%"></div>
+                    </div>
+                    <p class="goal-footer-text" id="goal-footer-message">You are doing great today!</p>
+                </div>
+            </section>
+
+            <!-- Grid: Stat Cards & Insights -->
+            <div class="metrics-grid">
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper"><i data-lucide="calendar"></i></div>
+                    <div class="stat-info">
+                        <h4>Total CO2 (Last 30 Days)</h4>
+                        <h2 id="total-co2">0.0 kg</h2>
+                    </div>
+                </div>
+
+                <div class="insights-card">
+                    <h3><i data-lucide="sparkles"></i> Personalized Insights</h3>
+                    <ul id="suggestions-list" class="insights-list">
+                        <li>Start logging your activities to get personalized suggestions!</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Leaderboard & Charts Row -->
+            <div class="dashboard-row">
+                <!-- Leaderboard Card -->
+                <div class="leaderboard-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="trophy"></i> Community Leaderboard</h3>
+                        <p class="text-muted">Top 30-day savers (lowest emissions)</p>
+                    </div>
+                    <div class="leaderboard-list-wrapper">
+                        <ul id="leaderboard-list" class="leaderboard-list">
+                            <!-- Populated dynamically -->
+                            <li class="loading">Loading rankings...</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-container-grid">
+                    <div class="chart-box">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities Section -->
+            <section class="recent-activities-section" aria-labelledby="activities-title">
+                <div class="section-header">
+                    <h3 id="activities-title"><i data-lucide="history"></i> Recent Activities</h3>
+                    <button id="btn-export-csv" onclick="exportToCSV()" class="btn-outline btn-sm">
+                        <i data-lucide="download"></i> Export CSV
+                    </button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="activities-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Type</th>
+                                <th>Value</th>
+                                <th>CO2 (kg)</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
